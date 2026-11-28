@@ -362,3 +362,15 @@ main:has(.photos) { max-width: 60em; }
   .rows.log .shots { grid-column: 1 / -1; grid-row: 3; }
   .rows.log .shots img { height: 6.4em; }
 }
+
+/* Ben's number waits behind the red telephone; tap it and the number appears (no script). */
+input.ring { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+label.ring { cursor: pointer; white-space: nowrap; }
+label.ring img.ring { height: 1.9em; width: auto; vertical-align: -0.6em; margin-right: 0.2em;
+  transition: transform 0.15s ease; }
+label.ring:hover img.ring, input.ring:focus-visible + label.ring img.ring { transform: rotate(-10deg); }
+label.ring .cue { text-decoration: underline; }
+input.ring:focus-visible + label.ring .cue { outline: 2px solid currentColor; outline-offset: 2px; }
+a.num { display: none; margin-left: 0.35em; }
+input.ring:checked ~ a.num { display: inline; }
+@media (prefers-reduced-motion: reduce) { label.ring img.ring { transition: none; } }
