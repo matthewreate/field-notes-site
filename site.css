@@ -374,3 +374,8 @@ input.ring:focus-visible + label.ring .cue { outline: 2px solid currentColor; ou
 a.num { display: none; margin-left: 0.35em; }
 input.ring:checked ~ a.num { display: inline; }
 @media (prefers-reduced-motion: reduce) { label.ring img.ring { transition: none; } }
+
+/* His drawing fronting a shop page (shop/build.py FACES) */
+.face { margin: 0 0 1.4em; max-width: 20em; }
+.face img { display: block; width: 100%; height: auto; }
+.face figcaption { margin-top: .4em; color: var(--quiet); }
