@@ -1,5 +1,6 @@
-/* The crate: cut paper on the site's paper. Nothing eases; crate.js moves things in held
-   frames, like stop motion, so there are no transitions here on purpose. */
+/* The crate, a found thing on the About page (crate.js). Cut paper on the site's paper.
+   Nothing eases: crate.js moves things in held frames, like stop motion, so there are no
+   transitions here on purpose. Loaded only when the crate is opened. */
 
 :root {
   --crate: #c63d2f;        /* milk-crate red, construction paper */
@@ -9,31 +10,43 @@
   --type: "American Typewriter", "Courier New", Courier, monospace;
 }
 
+/* The door: his drawing, which now opens something. */
+.crate-door {
+  display: block;
+  padding: 0; margin: 0; border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.crate-door img { display: block; }
+.crate-door:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.crate-found { margin: 0 0 2.6em; }
+.crate-found .crate-say { margin: 0 0 .2em; }
+
 .stage {
   position: relative;
-  margin: 1.2em auto .4em;
-  outline: none;
+  margin: .6em auto .4em;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;     /* sideways swipes dig; up and down still scroll the page */
 }
-
-.recs, .inside, .crate, .floor { position: absolute; left: 0; top: 0; }
-.recs { width: 100%; height: 100%; }
-
-.inside { background: var(--inside); }
-.floor {
+.stage .recs, .stage .inside, .stage .crate, .stage .floor { position: absolute; left: 0; top: 0; }
+.stage .recs { width: 100%; height: 100%; }
+.stage .inside { background: var(--inside); }
+.stage .floor {
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(40, 25, 15, .28), rgba(40, 25, 15, 0));
 }
-.crate {
+.stage .crate {
   overflow: visible;
   filter: drop-shadow(0 3px 2px rgba(40, 25, 15, .35));
   pointer-events: none;
 }
 
 /* A record: a button so it can be tabbed to; looks like nothing but the cutout. */
-.rec {
+.stage .rec {
   position: absolute;
   left: 0; top: 0;
   padding: 0; margin: 0; border: 0;
@@ -42,17 +55,17 @@
   transform-origin: 6% 6%;          /* the pin */
   -webkit-tap-highlight-color: transparent;
 }
-.rec img {
+.stage .rec img {
   display: block;
   width: 100%; height: 100%;
   pointer-events: none;
   filter: brightness(var(--dim, 1)) drop-shadow(0 2px 1.5px rgba(40, 25, 15, .4));
 }
-.rec.up img { filter: drop-shadow(4px 9px 5px rgba(40, 25, 15, .38)); }
-.rec:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.stage .rec.up img { filter: drop-shadow(4px 9px 5px rgba(40, 25, 15, .38)); }
+.stage .rec:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* The brass paper fastener it hangs from while you point at it. */
-.brad {
+.stage .brad {
   position: absolute;
   left: 3.6%; top: 3.6%;
   width: 4.8%; height: 4.8%;
@@ -61,11 +74,20 @@
   box-shadow: 1px 2px 2px rgba(30, 20, 10, .45);
   display: none;
 }
-.rec.up .brad { display: block; }
+.stage .rec.up .brad { display: block; }
 
-.front { text-align: center; color: var(--quiet); min-height: 1.5em; margin: 0 0 .6em; }
+.crate-found .front { text-align: center; color: var(--quiet); min-height: 1.5em; margin: 0 0 .6em; }
+.crate-found .dig { display: flex; justify-content: center; gap: 1.4em; margin: 0 0 1.2em; }
+.crate-found .crate-out { text-align: center; }
+.crate-found .put-away {
+  font: inherit; color: inherit;
+  background: none; border: 0; padding: .6em 0; margin: 0;
+  text-decoration: underline; text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px; text-underline-offset: .15em;
+  cursor: pointer;
+}
+.crate-found .put-away:hover { text-decoration-color: currentColor; }
 
-.dig { display: flex; justify-content: center; gap: 1.4em; margin: 0 0 2.4em; }
 .paper-btn {
   display: inline-flex;
   align-items: center;
@@ -87,20 +109,19 @@
 .paper-btn:active { box-shadow: none; translate: 2px 3px; }
 .paper-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-
 /* Pulled out: paper over the page, the record on top, a typed strip under it. */
-.scrim {
+.crate-scrim {
   position: fixed; inset: 0;
   background: color-mix(in srgb, var(--paper) 90%, transparent);
   z-index: 50;
 }
-.pop { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
-.pop img {
+.crate-pop { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.crate-pop img {
   position: fixed;
   transform-origin: 0 0;
   filter: drop-shadow(6px 14px 10px rgba(40, 25, 15, .35));
 }
-.tag {
+.crate-tag {
   position: fixed;
   z-index: 70;
   left: 50%;
@@ -116,15 +137,14 @@
   /* ragged ends, like a strip torn off a roll */
   clip-path: polygon(0 4%, 2% 0, 98% 3%, 100% 0, 99% 30%, 100% 62%, 98.5% 100%, 1% 97%, 0 70%, 1.2% 38%);
 }
-.tag p { margin: 0; }
-.tag .who { font-weight: bold; }
-.tag .meta { color: var(--quiet); margin-top: .25em; }
-.tag .go { display: flex; flex-wrap: wrap; gap: .8em 1em; margin-top: .9em; }
-.tag .paper-btn { font-family: var(--type); }
-.tag a.paper-btn:visited { color: var(--ink); }
+.crate-tag p { margin: 0; }
+.crate-tag .who { font-weight: bold; }
+.crate-tag .meta { color: var(--quiet); margin-top: .25em; }
+.crate-tag .go { display: flex; flex-wrap: wrap; gap: .8em 1em; margin-top: .9em; }
+.crate-tag .paper-btn { font-family: var(--type); }
+.crate-tag a.paper-btn:visited { color: var(--ink); }
 
 @media (max-width: 520px) {
-  body { padding-top: 2em; }
   .paper-btn { min-width: 120px; }
-  .tag { font-size: 16px; }
+  .crate-tag { font-size: 16px; }
 }
