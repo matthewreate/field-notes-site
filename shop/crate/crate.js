@@ -1,7 +1,11 @@
-/* The crate: a found thing. On the About page his ink drawing of a record crate is the door:
-   point at it and it wiggles, click it and the paper crate opens right there, records popping
-   up out of it. Nothing announces it and it has no page of its own (Matthew, 2026-12-01: "a
-   found item type of thing ... maybe on the about page").
+/* The crate. Two ways in:
+   - The shop page holds it open at the top, above the list: a <div data-crate> there
+     (shop/build.py). Its records pop up out of it when it comes into view, and it can't be
+     put away. (Matthew, 2026-12-01: he wanted it "front and center somewhere", and the shop
+     page, where the footer's Records link goes, rather than the homepage.)
+   - On the About page his ink drawing of a record crate is a door: point at it and it
+     wiggles, click it and the paper crate opens right there. Nothing announces it (his
+     words: "a found item type of thing").
 
    Everything moves like stop motion: a few held frames at 10 a second, each a little off
    (hand-moved), the last one exact. Nothing tweens. Point at a record: it lifts and swings on a
@@ -10,7 +14,8 @@
    rest shuffle forward, the next one comes up at the back.
 
    The records are shop/crate/crate.json and the cutouts shop/crate/img/, both written by
-   scripts/shop_crate.py; the stylesheet and the records load only when the crate is opened. */
+   scripts/shop_crate.py; on the About page the stylesheet and the records load only when the
+   crate is opened. */
 (() => {
   const ROOT = new URL("../../", document.currentScript.src);   // the site's root
   const FPS = 10;
@@ -26,9 +31,31 @@
     return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
   }
 
-  // ---- the door: his drawing --------------------------------------------------
-  const drawing = document.querySelector('.page > .rail img[src*="record-crate"]');
-  if (!drawing) return;
+  // ---- the shop page: open in place ----------------------------------------------
+  function inPlace(host) {
+    // keep its room while the records load, so the list below doesn't jump
+    const W = Math.max(200, Math.min(host.clientWidth * 0.8, 420, (innerHeight - 160) / 1.56));
+    host.style.minHeight = Math.round(W * 1.56 + 140) + "px";
+    (async () => {
+      try {
+        const [recs] = await Promise.all([
+          fetch(new URL("shop/crate/crate.json", ROOT)).then((r) => r.json()), css()]);
+        if (!recs.length) { host.remove(); return; }
+        const open = () => { host.style.minHeight = ""; mount(host, recs, null, { stay: true, say: host.dataset.say }); };
+        if (!("IntersectionObserver" in window)) { open(); return; }
+        const seen = new IntersectionObserver((es) => {
+          if (es.some((e) => e.isIntersecting)) { seen.disconnect(); open(); }
+        }, { threshold: 0.3 });
+        seen.observe(host);
+      } catch (e) {
+        console.warn("crate:", e);
+        host.remove();
+      }
+    })();
+  }
+
+  // ---- About: the door is his drawing ---------------------------------------------
+  function doorway(drawing) {
   const door = document.createElement("button");
   door.type = "button";
   door.className = "crate-door";
@@ -77,6 +104,7 @@
       opening = false;
     }
   });
+  }
 
   let cssLoaded = null;
   function css() {
@@ -93,16 +121,18 @@
   }
 
   // ---- the crate --------------------------------------------------------------
-  function mount(host, RECS, onClosed) {
+  // opts.stay: it lives on the page (the shop) and can't be put away. opts.say: its first line.
+  function mount(host, RECS, onClosed, opts = {}) {
+    const say = opts.say || "A few off my shelf, for sale. Pull one out.";
     host.innerHTML = `
-      <p class="m crate-say">A few off my shelf, for sale. Pull one out.</p>
+      <p class="m crate-say">${say}</p>
       <div class="stage"><div class="floor" aria-hidden="true"></div><div class="inside" aria-hidden="true"></div>
         <div class="recs"></div><svg class="crate" aria-hidden="true"></svg></div>
       <p class="front" aria-live="polite"></p>
       <div class="dig"><button type="button" class="paper-btn back" aria-label="Flip back">&larr; Back</button>
         <button type="button" class="paper-btn fwd" aria-label="Dig forward">Dig &rarr;</button></div>
-      <p class="m crate-out"><a href="${new URL("shop/", ROOT)}">Every record, as a list</a> ·
-        <button type="button" class="put-away">Put the crate away</button></p>`;
+      ${opts.stay ? "" : `<p class="m crate-out"><a href="${new URL("shop/", ROOT)}">Every record, as a list</a> ·
+        <button type="button" class="put-away">Put the crate away</button></p>`}`;
     const stage = host.querySelector(".stage");
     const recsLayer = stage.querySelector(".recs");
     const svg = stage.querySelector(".crate");
@@ -443,11 +473,11 @@
     }
     host.querySelector(".fwd").addEventListener("click", () => dig(1));
     host.querySelector(".back").addEventListener("click", () => dig(-1));
-    host.querySelector(".put-away").addEventListener("click", close);
+    if (!opts.stay) host.querySelector(".put-away").addEventListener("click", close);
     tag.querySelector(".put").onclick = putBack;
     scrim.onclick = putBack;
     function onKey(e) {
-      if (e.key === "Escape") { if (opened) putBack(); else close(); }
+      if (e.key === "Escape") { if (opened) putBack(); else if (!opts.stay) close(); }
       else if (!opened && e.key === "ArrowRight") { e.preventDefault(); dig(1); }
       else if (!opened && e.key === "ArrowLeft") { e.preventDefault(); dig(-1); }
     }
@@ -483,4 +513,9 @@
     if (!el) { el = make(); el.classList.add(cls); document.body.appendChild(el); }
     return el;
   }
+
+  const spot = document.querySelector("[data-crate]");
+  if (spot) inPlace(spot);
+  const drawing = document.querySelector('.page > .rail img[src*="record-crate"]');
+  if (drawing) doorway(drawing);
 })();
