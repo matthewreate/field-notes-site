@@ -1,6 +1,7 @@
 /* The crate. Two ways in:
    - The shop page holds it open at the top, above the list: a <div data-crate> there
-     (shop/build.py). Its records pop up out of it when it comes into view, and it can't be
+     (shop/build.py). The About page holds one open too, under its first line
+     (pages/about.html; Matthew, 2026-12-07: "i want the record crate to not be hidden"). Its records pop up out of it when it comes into view, and it can't be
      put away. (Matthew, 2026-12-01: he wanted it "front and center somewhere", and the shop
      page, where the footer's Records link goes, rather than the homepage.)
    - On the About page his ink drawing of a record crate is a door: point at it and it
@@ -78,6 +79,16 @@
     }, i * 1000 / FPS));
   }
   if (HOVER) door.addEventListener("pointerenter", wobble);
+
+  // The crate sits open on the page now (Matthew, 2026-12-07: "i want the record crate to not
+  // be hidden"), so the drawing just wiggles and takes you to it.
+  const spot = document.querySelector("[data-crate]");
+  if (spot) {
+    door.setAttribute("aria-label", "A crate of records, drawn by hand. Go to the open crate.");
+    door.removeAttribute("aria-expanded");
+    door.addEventListener("click", () => { wobble(); spot.scrollIntoView({ behavior: STILL ? "auto" : "smooth", block: "center" }); });
+    return;
+  }
 
   let crate = null, opening = false;
   door.addEventListener("click", async () => {
