@@ -379,3 +379,6 @@ input.ring:checked ~ a.num { display: inline; }
 .face { margin: 0 0 1.4em; max-width: 20em; }
 .face img { display: block; width: 100%; height: auto; }
 .face figcaption { margin-top: .4em; color: var(--quiet); }
+
+/* A mix's bird (his drawing from its Mixcloud cover), under the title. */
+img.bird { display: block; width: auto; height: 9em; margin: 1.4em 0 1.6em; }
