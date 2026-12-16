@@ -382,3 +382,5 @@ input.ring:checked ~ a.num { display: inline; }
 
 /* A mix's bird (his drawing from its Mixcloud cover), under the title. */
 img.bird { display: block; width: auto; height: 9em; margin: 1.4em 0 1.6em; }
+/* Bumper stickers (shop/stickers/): the sticker itself, full width of the column */
+img.sticker-pic { display: block; width: 100%; height: auto; margin: 0 0 1.2em; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
