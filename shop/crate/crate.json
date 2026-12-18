@@ -48,18 +48,6 @@
 "img": "shop/crate/img/i-10-10.webp"
 },
 {
-"id": "I-11",
-"artist": "Anita Ward",
-"title": "Ring My Bell",
-"label": "T.K. Disco",
-"year": "1979",
-"kind": "discogs",
-"note": "In my Discogs store",
-"price": "$7",
-"href": "shop/i-11.html",
-"img": "shop/crate/img/i-11-7.webp"
-},
-{
 "id": "I-13",
 "artist": "Taana Gardner",
 "title": "Heartbeat",
@@ -72,18 +60,6 @@
 "img": "shop/crate/img/i-13-10.webp"
 },
 {
-"id": "I-16",
-"artist": "Love Unlimited Orchestra",
-"title": "My Sweet Summer Suite",
-"label": "20th Century",
-"year": "1976",
-"kind": "discogs",
-"note": "In my Discogs store",
-"price": "$9",
-"href": "shop/i-16.html",
-"img": "shop/crate/img/i-16-9.webp"
-},
-{
 "id": "I-18",
 "artist": "Barry White & Glodean White",
 "title": "Barry & Glodean",
@@ -94,18 +70,6 @@
 "price": "$11",
 "href": "shop/i-18.html",
 "img": "shop/crate/img/i-18-11.webp"
-},
-{
-"id": "I-28",
-"artist": "Double Exposure",
-"title": "Ten Per Cent",
-"label": "Salsoul",
-"year": "1976",
-"kind": "discogs",
-"note": "In my Discogs store",
-"price": "$7",
-"href": "shop/i-28.html",
-"img": "shop/crate/img/i-28-7.webp"
 },
 {
 "id": "I-02",
